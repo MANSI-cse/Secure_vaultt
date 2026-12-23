@@ -39,7 +39,7 @@
 ![DNA, emotion and ultrasonic modes](screenshots/04-ai-steganography.png)
 
 ### Audit logs
-![Hash-chained audit log table](screenshots/05-audit-logs.png)
+![Hash-chained audit log table](Screenshot (99).png)
 
 ### Chat
 ![Real-time chat room](screenshots/06-secure-chat.png)
