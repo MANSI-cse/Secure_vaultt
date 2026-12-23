@@ -1,80 +1,88 @@
-
 <div align="center">
 
-# 🔐 SecureVault
-### ⚡ AI-Powered Cybersecurity & Secure Communication System
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0F2027,100:2C5364&height=180&section=header&text=SecureVault&fontSize=55&fontColor=ffffff" width="100%" alt="SecureVault"/>
 
-[![MIT License](https://img.shields.io/badge/License-MIT-green.svg)](https://choosealicense.com/licenses/mit/)
-[![React](https://img.shields.io/badge/React-20232A?style=flat&logo=react&logoColor=61DAFB)](https://reactjs.org/)
-[![Node.js](https://img.shields.io/badge/Node.js-43853D?style=flat&logo=node.js&logoColor=white)](https://nodejs.org/)
-[![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)](https://python.org/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-4EA94B?style=flat&logo=mongodb&logoColor=white)](https://mongodb.com/)
+### Cybersecurity & Secure Communication Platform
+
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Socket.io](https://img.shields.io/badge/Socket.io-010101?style=for-the-badge&logo=socketdotio&logoColor=white)
+
+[Screenshots](#screenshots) • [Features](#features) • [Architecture](#architecture) • [Run locally](#run-locally)
 
 </div>
 
----
+## Overview
 
-## 👩‍💻 About the Project
+SecureVault brings encryption, steganography, audit logging, authentication and real-time chat together in one application.
 
-**SecureVault** is a next-generation cybersecurity platform that combines modern security technologies into one intelligent system.
+<a id="screenshots"></a>
+## 📸 Screenshots
 
-The platform demonstrates real-world implementations of:
+<p align="center">
+  <a href="docs/screenshots/dashboard.jpeg"><img src="docs/screenshots/dashboard.jpeg" width="100%" alt="Command Center dashboard"/></a>
+  <br/><b>Command Center</b>: threat analytics, traffic graph and system status
+</p>
 
-- 🔒 AES-256 Military Grade Encryption
-- 🕵️ AI-based Steganography
-- ⛓️ Blockchain Audit Logging
-- 💬 Secure Real-Time Communication
-- 🔑 JWT + OTP Authentication
-- 🧬 DNA Cryptography & Audio Encoding
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/encryption.jpeg"><img src="docs/screenshots/encryption.jpeg" width="100%" alt="AES-256 encryption screen"/></a>
+      <p align="center"><b>AES-256-CBC</b><br/>Encrypt, decrypt and share by QR</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/steganography.jpeg"><img src="docs/screenshots/steganography.jpeg" width="100%" alt="Image steganography screen"/></a>
+      <p align="center"><b>Image Steganography</b><br/>LSB message hiding and extraction</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/blockchain-logs.jpeg"><img src="docs/screenshots/blockchain-logs.jpeg" width="100%" alt="Blockchain audit logs"/></a>
+      <p align="center"><b>Audit Logs</b><br/>SHA-256 hash-chained records</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/secure-chat.jpeg"><img src="docs/screenshots/secure-chat.jpeg" width="100%" alt="Room-based chat"/></a>
+      <p align="center"><b>Secure Chat</b><br/>Real-time room-based messaging</p>
+    </td>
+  </tr>
+</table>
 
----
+<a id="features"></a>
+## ✨ Features
 
-## 🧠 Key Features
+| Module | What it does |
+|---|---|
+| 🔐 Encryption | AES-256-CBC encryption and decryption with QR transfer |
+| 🕵️ Steganography | Image, audio and DNA-based message hiding |
+| ⛓️ Audit trail | SHA-256 hash chain that makes tampering detectable |
+| 💬 Chat | Room-based real-time messaging over Socket.io |
+| 🔑 Authentication | JWT with email OTP |
 
-| Feature | Description |
-|--------|-------------|
-| 🔐 AES-256 Encryption | Military-grade AES-256-CBC encryption & decryption with QR transfer |
-| 🕵️ Steganography | Image, Audio & DNA-based covert message hiding |
-| ⛓️ Blockchain Logging | Immutable SHA-256 blockchain audit trail |
-| 🤖 AI Security Engine | Python Flask-powered AI for advanced steganography |
-| 💬 Secure Chat | Real-time encrypted communication via Socket.io |
-| 🔑 Auth System | JWT + OTP two-factor authentication |
-| 🗄️ Secure Storage | MongoDB encrypted data storage |
-
----
-
-## 📸 Project Screenshots
-
-### 🖥️ Command Center Dashboard
-![Dashboard](docs/screenshots/dashboard.jpeg)
-> Live threat analytics, intrusion detection traffic graph, risk-level visualization, and system status.
-
----
-
-### 🔐 AES-256 Encryption & Decryption
-![Encryption](docs/screenshots/encryption.jpeg)
-> Real-time AES-256-CBC encryption and decryption with cipher text display and QR code generation.
-
----
-
-### 🖼️ Image Steganography Module
-![Steganography](docs/screenshots/steganography.jpeg)
-> LSB-based covert message embedding into images with extract-and-verify functionality.
-
----
-
-### ⛓️ Blockchain Audit Logs
-![Blockchain Logs](docs/screenshots/blockchain-logs.jpeg)
-> Every action is logged immutably with SHA-256 block hashes, timestamps, and user/IP tracking.
-
----
-
-### 💬 Encrypted Transmission Chat
-![Secure Chat](docs/screenshots/secure-chat.jpeg)
-> Real-time end-to-end encrypted room-based chat. All transmissions secured against unauthorized access.
-
----
-
-## 🏗️ System Architecture
+<a id="architecture"></a>
+## 🏗️ Architecture
 
 ```mermaid
+flowchart LR
+    UI[React client] -->|REST| API[Node.js + Express]
+    UI <-->|Socket.io| API
+    API --> AUTH[Auth]
+    API --> CRYPTO[Crypto]
+    API --> STEGO[Steganography]
+    API --> LOGS[Audit logs]
+    PY[Python Flask service]
+```
+
+<a id="run-locally"></a>
+## ⚙️ Run Locally
+
+```bash
+git clone https://github.com/MANSI-cse/Secure-Vault.git
+cd Secure-Vault
+npm install
+npm start
+
+# Python service (separate terminal)
+pip install -r requirements.txt
+python app.py
+```
