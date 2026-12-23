@@ -39,7 +39,7 @@
 ![DNA, emotion and ultrasonic modes](screenshots/04-ai-steganography.png)
 
 ### Audit logs
-![Hash-chained audit log table](images/Screenshot(99).png)
+![Hash-chained audit log table](https://github.com/MANSI-cse/Secure_vaultt/blob/main/images/Screenshot%20(99).png)
 
 ### Chat
 ![Real-time chat room](screenshots/06-secure-chat.png)
