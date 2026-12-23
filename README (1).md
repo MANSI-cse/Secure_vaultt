@@ -27,22 +27,22 @@
 ## 📸 Screenshots
 
 ### Dashboard
-![Dashboard with system status and threat charts](screenshots/01-dashboard.png)
+![Dashboard with system status and threat charts](https://github.com/MANSI-cse/Secure_vaultt/blob/main/images/Screenshot%20(93).png)
 
 ### AES-256 encryption and QR export
-![Encryption and decryption screen](screenshots/02-encryption.png)
+![Encryption and decryption screen](https://github.com/MANSI-cse/Secure_vaultt/blob/main/images/Screenshot%20(101).png)
 
 ### Image steganography
-![Hiding and extracting a message](screenshots/03-image-steganography.png)
+![Hiding and extracting a message](https://github.com/MANSI-cse/Secure_vaultt/blob/main/images/Screenshot%20(97).png)
 
 ### Advanced steganography
-![DNA, emotion and ultrasonic modes](screenshots/04-ai-steganography.png)
+![DNA, emotion and ultrasonic modes](https://github.com/MANSI-cse/Secure_vaultt/blob/main/images/Screenshot%20(98).png)
 
 ### Audit logs
 ![Hash-chained audit log table](https://github.com/MANSI-cse/Secure_vaultt/blob/main/images/Screenshot%20(99).png)
 
 ### Chat
-![Real-time chat room](screenshots/06-secure-chat.png)
+![Real-time chat room](https://github.com/MANSI-cse/Secure_vaultt/blob/main/images/Screenshot%20(100).png)
 
 ## 🏗️ Architecture
 
