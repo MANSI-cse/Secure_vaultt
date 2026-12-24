@@ -28,6 +28,15 @@
 | React client | Minimal routed shell; most pages are placeholders and do not call the APIs |
 | Image routes | Append/extract a marker in a PNG file; this is not pixel-level steganography |
 
+## Project Demo
+
+![SecureVault project demo: steganography interface](images/Screenshot%20(97).png)
+
+## More Screenshots
+
+![SecureVault encrypt and decrypt interface](images/Screenshot%20(96).png)
+![SecureVault encryption interface](images/Screenshot%20(101).png)
+
 ## Quick start
 
 **Requirements:** Node.js 20.19+, Python 3.10+, and npm. Email OTP delivery requires SMTP credentials; `MOCK_EMAIL=true` only skips delivery and does not expose an OTP for completing login.
