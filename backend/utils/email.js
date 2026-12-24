@@ -2,7 +2,6 @@ const nodemailer = require('nodemailer');
 
 exports.sendOTP = async (email, otp) => {
   if (process.env.MOCK_EMAIL === 'true') {
-    console.log(`[MOCK EMAIL] To: ${email} | OTP: ${otp}`);
     return true;
   }
 

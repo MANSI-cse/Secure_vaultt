@@ -6,7 +6,11 @@ const { protect } = require('../middleware/authMiddleware');
 const { addSecureLog } = require('../utils/blockchain');
 
 const ALGORITHM = 'aes-256-cbc';
-const SECRET_KEY = Buffer.from(process.env.AES_SECRET || '12345678901234567890123456789012').slice(0, 32); // Ensure exactly 32 bytes for aes-256-cbc
+const aesSecret = process.env.AES_SECRET;
+if (!aesSecret || Buffer.byteLength(aesSecret, 'utf8') !== 32) {
+  throw new Error('AES_SECRET must be exactly 32 characters');
+}
+const SECRET_KEY = Buffer.from(aesSecret, 'utf8');
 
 router.post('/encrypt', protect, async (req, res) => {
   try {

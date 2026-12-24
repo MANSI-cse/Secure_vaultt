@@ -3,9 +3,6 @@ const dotenv = require('dotenv');
 dotenv.config();
 
 async function testEmail() {
-    console.log('Using Email:', process.env.EMAIL_USER);
-    console.log('Using Pass:', process.env.EMAIL_PASS);
-
     const transporter = nodemailer.createTransport({
         service: 'gmail',
         auth: {

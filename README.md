@@ -27,22 +27,22 @@
 ## 📸 Screenshots
 
 ### Dashboard
-![Dashboard with system status and threat charts](https://github.com/MANSI-cse/Secure_vaultt/blob/main/images/Screenshot%20(93).png)
+![Dashboard with system status and threat charts](images/Screenshot%20(93).png)
 
 ### AES-256 encryption and QR export
-![Encryption and decryption screen](https://github.com/MANSI-cse/Secure_vaultt/blob/main/images/Screenshot%20(101).png)
+![Encryption and decryption screen](images/Screenshot%20(101).png)
 
 ### Image steganography
-![Hiding and extracting a message](https://github.com/MANSI-cse/Secure_vaultt/blob/main/images/Screenshot%20(97).png)
+![Hiding and extracting a message](images/Screenshot%20(97).png)
 
 ### Advanced steganography
-![DNA, emotion and ultrasonic modes](https://github.com/MANSI-cse/Secure_vaultt/blob/main/images/Screenshot%20(98).png)
+![DNA, emotion and ultrasonic modes](images/Screenshot%20(98).png)
 
 ### Audit logs
-![Hash-chained audit log table](https://github.com/MANSI-cse/Secure_vaultt/blob/main/images/Screenshot%20(99).png)
+![Hash-chained audit log table](images/Screenshot%20(99).png)
 
 ### Chat
-![Real-time chat room](https://github.com/MANSI-cse/Secure_vaultt/blob/main/images/Screenshot%20(100).png)
+![Real-time chat room](images/Screenshot%20(100).png)
 
 ## 🏗️ Architecture
 
@@ -61,8 +61,8 @@ flowchart LR
 **Requirements:** Node.js 18+, Python 3.10+, and a Gmail App Password for OTP email.
 
 ```bash
-git clone https://github.com/MANSI-cse/SecureVault.git
-cd SecureVault
+git clone https://github.com/MANSI-cse/Secure_Vaultt.git
+cd Secure_Vaultt
 cp .env.example backend/.env    # then edit the values
 
 cd backend && npm install && npm run dev
@@ -72,7 +72,7 @@ cd ai_engine && pip install -r requirements.txt && python app.py
 cd frontend && npm install && npm run dev
 ```
 
-Open http://127.0.0.1:3000. On Windows you can run `start.bat` instead.
+Open http://127.0.0.1:3000.
 
 ## ⚠️ Current limitations
 
@@ -82,7 +82,8 @@ This is a student demonstration project and is **not ready for production**.
 - Image hiding uses an append strategy in some paths, not true pixel-level LSB.
 - DNA encoding is obfuscation, not encryption.
 - Chat is not yet end-to-end encrypted.
-- Development mode exposes OTPs (API response and logs).
+- OTPs are delivered through email and are not exposed in API responses or logs.
+- The frontend `components/` and `pages/` folders are not uploaded yet, so the client does not build.
 - Data resets on restart, and HTTPS is not configured.
 
 ## 🗺️ Roadmap

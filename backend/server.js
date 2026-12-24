@@ -4,8 +4,17 @@ const cors = require('cors');
 const dotenv = require('dotenv');
 const { Server } = require('socket.io');
 const path = require('path');
+const fs = require('fs');
 
 dotenv.config({ path: path.join(__dirname, '.env') });
+
+const requiredEnv = ['JWT_SECRET', 'AES_SECRET'];
+const missingEnv = requiredEnv.filter((name) => !process.env[name]);
+if (missingEnv.length > 0) {
+  throw new Error(`Missing required environment variables: ${missingEnv.join(', ')}`);
+}
+
+fs.mkdirSync(path.join(__dirname, 'uploads'), { recursive: true });
 
 const authRoutes = require('./routes/auth');
 const cryptoRoutes = require('./routes/crypto');
