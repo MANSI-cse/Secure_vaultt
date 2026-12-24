@@ -145,7 +145,7 @@ h1, h2, h3 {
   border-left: 3px solid var(--primary);
 }
 
-.qr-code-box, .audio-record-box { margin-top: 2rem; }
+.qr-code-box { margin-top: 2rem; }
 .cyber-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
 
 .chat-window {

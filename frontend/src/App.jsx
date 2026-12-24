@@ -5,7 +5,6 @@ import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import EncryptDecrypt from './pages/EncryptDecrypt';
 import Steganography from './pages/Steganography';
-import AdvancedSteganography from './pages/AdvancedSteganography';
 import SecureLogs from './pages/SecureLogs';
 import Chat from './pages/Chat';
 import './index.css';
@@ -44,7 +43,6 @@ function App() {
           <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
           <Route path="/crypto" element={<ProtectedRoute><EncryptDecrypt /></ProtectedRoute>} />
           <Route path="/stego" element={<ProtectedRoute><Steganography /></ProtectedRoute>} />
-          <Route path="/ai-stego" element={<ProtectedRoute><AdvancedSteganography /></ProtectedRoute>} />
           <Route path="/logs" element={<ProtectedRoute><SecureLogs /></ProtectedRoute>} />
           <Route path="/chat" element={<ProtectedRoute><Chat /></ProtectedRoute>} />
         </Routes>

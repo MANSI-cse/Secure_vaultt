@@ -11,6 +11,8 @@ class MockUser {
     this.accountLockedUntil = null;
     this.otpSecret = null;
     this.otpExpiry = null;
+    this.otpFailedAttempts = 0;
+    this.otpLockedUntil = null;
     this.lastLoginIP = data.lastLoginIP || null;
     this.riskScore = 'Low';
   }

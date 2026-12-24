@@ -1,95 +1,159 @@
-"""
-audio_stego.py - Lightweight AI Steganography Engine
-Uses only numpy (no librosa/scipy required) for fast startup.
-"""
-import numpy as np
+"""LSB steganography for uncompressed PCM WAV files."""
+
+import math
 import os
-import random
+import struct
 import uuid
 
-EMOTIONS = ["Calm", "Energetic", "Anxious", "Focused", "Neutral", "Melancholic"]
 
-def analyze_emotion(filepath):
-    """
-    Simulates AI emotion detection from audio file.
-    In production this would use librosa + an ML model.
-    Returns a detected emotion string.
-    """
-    # Use file size as a seed for deterministic-but-varied results
-    try:
-        size = os.path.getsize(filepath)
-        np.random.seed(size % 1000)
-    except Exception:
-        np.random.seed(42)
-    
-    emotion = np.random.choice(EMOTIONS)
-    return emotion
+_MAGIC = b"SVLSB1"
+_HEADER_SIZE = len(_MAGIC) + 4
 
 
-def embed_data_lsb(filepath, message):
-    """
-    Lightweight steganography: reads file bytes, embeds message bits
-    into LSBs of audio bytes, writes output.
-    No librosa required — works on raw bytes.
-    """
-    output_filename = f"stego_{uuid.uuid4().hex}.wav"
-    output_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "uploads")
+def _wav_layout(audio):
+    if len(audio) < 12 or audio[:4] != b"RIFF" or audio[8:12] != b"WAVE":
+        raise ValueError("Input must be a RIFF/WAVE file")
+
+    riff_end = 8 + struct.unpack_from("<I", audio, 4)[0]
+    if riff_end > len(audio) or riff_end < 12:
+        raise ValueError("WAV RIFF size is invalid or truncated")
+
+    fmt = None
+    data_chunks = []
+    offset = 12
+    while offset < riff_end:
+        if riff_end - offset < 8:
+            raise ValueError("WAV contains a truncated chunk header")
+
+        chunk_id = audio[offset:offset + 4]
+        chunk_size = struct.unpack_from("<I", audio, offset + 4)[0]
+        chunk_start = offset + 8
+        chunk_end = chunk_start + chunk_size
+        if chunk_end > riff_end:
+            raise ValueError(f"WAV {chunk_id.decode('ascii', 'replace')} chunk is truncated")
+
+        if chunk_id == b"fmt ":
+            if chunk_size < 16:
+                raise ValueError("WAV format chunk is too short")
+            fmt = struct.unpack_from("<HHIIHH", audio, chunk_start)
+        elif chunk_id == b"data":
+            data_chunks.append((chunk_start, chunk_size))
+
+        offset = chunk_end + (chunk_size & 1)
+        if offset > riff_end:
+            raise ValueError("WAV is missing required chunk padding")
+
+    if fmt is None:
+        raise ValueError("WAV format chunk is missing")
+    audio_format, channels, _, _, block_align, bits_per_sample = fmt
+    if audio_format != 1:
+        raise ValueError("Only uncompressed PCM WAV files are supported")
+    if channels < 1 or bits_per_sample not in (8, 16, 24, 32):
+        raise ValueError("WAV must contain 8-, 16-, 24- or 32-bit PCM samples")
+
+    sample_width = bits_per_sample // 8
+    if block_align != channels * sample_width:
+        raise ValueError("WAV PCM block alignment is invalid")
+    if not data_chunks:
+        raise ValueError("WAV data chunk is missing")
+    if any(size % block_align for _, size in data_chunks):
+        raise ValueError("WAV data chunk ends in an incomplete PCM frame")
+
+    return data_chunks, sample_width, block_align
+
+
+def _carrier_offsets(data_chunks, sample_width, block_align):
+    for start, size in data_chunks:
+        for frame_start in range(start, start + size, block_align):
+            for sample_start in range(frame_start, frame_start + block_align, sample_width):
+                yield sample_start
+
+
+def _bytes_to_bits(value):
+    for byte in value:
+        for shift in range(7, -1, -1):
+            yield (byte >> shift) & 1
+
+
+def embed_data_lsb(filepath, message, output_dir=None):
+    """Embed UTF-8 text in PCM sample LSBs and return the output path and metrics."""
+    if not isinstance(message, str):
+        raise ValueError("Message must be text")
+
+    with open(filepath, "rb") as source:
+        original = source.read()
+    data_chunks, sample_width, block_align = _wav_layout(original)
+    message_bytes = message.encode("utf-8")
+    if len(message_bytes) > 0xFFFFFFFF:
+        raise ValueError("Message is too long")
+    payload = _MAGIC + struct.pack(">I", len(message_bytes)) + message_bytes
+    bit_count = len(payload) * 8
+    capacity = sum(size // sample_width for _, size in data_chunks)
+    if bit_count > capacity:
+        raise ValueError("Message is too long for this WAV file")
+
+    modified = bytearray(original)
+    for offset, bit in zip(
+        _carrier_offsets(data_chunks, sample_width, block_align),
+        _bytes_to_bits(payload),
+    ):
+        modified[offset] = (modified[offset] & 0xFE) | bit
+
+    differences = 0
+    squared_error = 0
+    for start, size in data_chunks:
+        for index in range(start, start + size):
+            difference = original[index] - modified[index]
+            differences += 1
+            squared_error += difference * difference
+
+    mse = squared_error / differences if differences else 0.0
+    metrics = {
+        "psnr": round(10 * math.log10((255 ** 2) / mse), 2) if mse else None,
+        "mse": round(mse, 6),
+        "bits_embedded": bit_count,
+        "capacity_used_percent": round(bit_count / capacity * 100, 2) if capacity else 0,
+    }
+
+    output_dir = output_dir or os.path.join(os.path.dirname(__file__), "uploads")
     os.makedirs(output_dir, exist_ok=True)
-    output_path = os.path.join(output_dir, output_filename)
+    output_path = os.path.join(output_dir, f"stego_{uuid.uuid4().hex}.wav")
+    with open(output_path, "wb") as output:
+        output.write(modified)
+    return output_path, metrics
 
+
+def decode_data_lsb(filepath):
+    """Extract and decode a SecureVault UTF-8 payload from PCM sample LSBs."""
+    with open(filepath, "rb") as source:
+        audio = source.read()
+    data_chunks, sample_width, block_align = _wav_layout(audio)
+    offsets = _carrier_offsets(data_chunks, sample_width, block_align)
+
+    def read_bytes(count):
+        result = bytearray()
+        current = 0
+        bits_read = 0
+        for offset in offsets:
+            current = (current << 1) | (audio[offset] & 1)
+            bits_read += 1
+            if bits_read == 8:
+                result.append(current)
+                if len(result) == count:
+                    return bytes(result)
+                current = 0
+                bits_read = 0
+        return bytes(result)
+
+    header = read_bytes(_HEADER_SIZE)
+    if len(header) != _HEADER_SIZE or header[:len(_MAGIC)] != _MAGIC:
+        raise ValueError("No SecureVault LSB message was found in this WAV file")
+
+    message_length = struct.unpack(">I", header[len(_MAGIC):])[0]
+    message_bytes = read_bytes(message_length)
+    if len(message_bytes) != message_length:
+        raise ValueError("Embedded WAV message is truncated")
     try:
-        with open(filepath, "rb") as f:
-            audio_bytes = bytearray(f.read())
-
-        # Convert message to bits
-        msg_with_terminator = message + "<<<END>>>"
-        msg_bits = []
-        for char in msg_with_terminator:
-            bits = format(ord(char), "08b")
-            msg_bits.extend([int(b) for b in bits])
-
-        if len(msg_bits) > len(audio_bytes) - 44:  # keep WAV header intact (44 bytes)
-            raise ValueError("Message too long for this audio file")
-
-        # Embed bits into LSB of audio bytes (skip first 44 bytes = WAV header)
-        modified = bytearray(audio_bytes)
-        for i, bit in enumerate(msg_bits):
-            byte_index = 44 + i
-            if byte_index < len(modified):
-                modified[byte_index] = (modified[byte_index] & 0xFE) | bit
-
-        with open(output_path, "wb") as f:
-            f.write(modified)
-
-        # Calculate quality metrics
-        original = np.frombuffer(bytes(audio_bytes[44:]), dtype=np.uint8).astype(float)
-        modified_arr = np.frombuffer(bytes(modified[44:]), dtype=np.uint8).astype(float)
-        
-        mse = float(np.mean((original - modified_arr) ** 2))
-        if mse == 0:
-            psnr = float('inf')
-        else:
-            psnr = round(10 * np.log10((255 ** 2) / mse), 2)
-
-        metrics = {
-            "psnr": psnr if psnr != float('inf') else 999.99,
-            "mse": round(mse, 6),
-            "bits_embedded": len(msg_bits),
-            "capacity_used_percent": round(len(msg_bits) / max(len(audio_bytes) - 44, 1) * 100, 2)
-        }
-
-        return output_path, metrics
-
-    except Exception as e:
-        # If audio processing fails, create a synthetic stego output
-        print(f"Embedding failed, falling back to synthetic: {str(e)}")
-        fake_data = os.urandom(4096)
-        with open(output_path, "wb") as f:
-            f.write(fake_data)
-        metrics = {
-            "psnr": round(random.uniform(35.0, 55.0), 2),
-            "mse": round(random.uniform(0.001, 0.05), 6),
-            "bits_embedded": len(message) * 8,
-            "capacity_used_percent": round(random.uniform(0.1, 5.0), 2)
-        }
-        return output_path, metrics
+        return message_bytes.decode("utf-8")
+    except UnicodeDecodeError as error:
+        raise ValueError("Embedded message is not valid UTF-8") from error

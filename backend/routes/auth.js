@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
 const User = require('../models/User');
 const { sendOTP } = require('../utils/email');
 const { addSecureLog } = require('../utils/blockchain');
@@ -57,10 +58,11 @@ router.post('/login', async (req, res) => {
       return res.status(400).json({ success: false, msg: 'Invalid credentials' });
     }
 
-    // Generate OTP
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    user.otpSecret = otp;
+    const otp = crypto.randomInt(100000, 1000000).toString();
+    user.otpSecret = crypto.createHash('sha256').update(otp).digest('hex');
     user.otpExpiry = new Date(Date.now() + 10 * 60 * 1000);
+    user.otpFailedAttempts = 0;
+    user.otpLockedUntil = null;
     await user.save();
 
     await sendOTP(user.email, otp);
@@ -89,13 +91,25 @@ router.post('/verify-otp', async (req, res) => {
       return res.status(400).json({ success: false, msg: 'Invalid or Expired OTP' });
     }
 
-    if (user.otpSecret !== otp || user.otpExpiry < Date.now()) {
+    if (user.otpLockedUntil && user.otpLockedUntil > Date.now()) {
+      return res.status(403).json({ success: false, msg: 'Too many OTP attempts. Please try again later.' });
+    }
+
+    const otpHash = crypto.createHash('sha256').update(String(otp)).digest('hex');
+    if (!user.otpSecret || user.otpSecret !== otpHash || user.otpExpiry < Date.now()) {
+      user.otpFailedAttempts = (user.otpFailedAttempts || 0) + 1;
+      if (user.otpFailedAttempts >= 5) {
+        user.otpLockedUntil = new Date(Date.now() + 15 * 60 * 1000);
+      }
+      await user.save();
       await addSecureLog({ userId: user?._id, action: 'OTP_FAILURE', details: 'Invalid/Expired OTP', ipAddress: req.ip });
       return res.status(400).json({ success: false, msg: 'Invalid or Expired OTP' });
     }
 
     user.otpSecret = null;
     user.otpExpiry = null;
+    user.otpFailedAttempts = 0;
+    user.otpLockedUntil = null;
     user.failedLoginAttempts = 0;
     user.lastLoginIP = req.ip;
     await user.save();

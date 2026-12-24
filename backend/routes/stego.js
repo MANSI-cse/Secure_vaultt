@@ -2,17 +2,32 @@ const fs = require('fs');
 const express = require('express');
 const multer = require('multer');
 const path = require('path');
+const crypto = require('crypto');
 const { protect } = require('../middleware/authMiddleware');
 
 const router = express.Router();
-const upload = multer({ dest: path.join(__dirname, '..', 'uploads') });
+const uploadDirectory = path.join(__dirname, '..', 'uploads');
+const storage = multer.diskStorage({
+  destination: uploadDirectory,
+  filename: (_req, file, callback) => {
+    const basename = path.basename(file.originalname.replace(/\\/g, '/'));
+    const sanitized = basename
+      .replace(/[^\w.-]/g, '_')
+      .replace(/^\.+/, '') || 'upload';
+    callback(null, `${crypto.randomUUID()}-${sanitized}`);
+  },
+});
+const upload = multer({
+  storage,
+  limits: { fileSize: 10 * 1024 * 1024, files: 1 },
+});
 
 async function hideMessageInImage(inputPath, message) {
   try {
-    const Jimp = require('jimp');
+    const { Jimp } = require('jimp');
     const image = await Jimp.read(inputPath);
     const outputPath = `${inputPath}-stego.png`;
-    await image.writeAsync(outputPath);
+    await image.write(outputPath);
     fs.appendFileSync(outputPath, `||||STEGO:${message}:::|`);
     return outputPath;
   } catch (err) {
