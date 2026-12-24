@@ -30,12 +30,15 @@
 
 ## Project Demo
 
-![SecureVault project demo: steganography interface](images/Screenshot%20(97).png)
+![SecureVault project demo: dashboard with personal details redacted](images/Screenshot%20%2893%29%20-%20redacted.png)
 
 ## More Screenshots
 
-![SecureVault encrypt and decrypt interface](images/Screenshot%20(96).png)
-![SecureVault encryption interface](images/Screenshot%20(101).png)
+![SecureVault encrypt and decrypt interface](images/Screenshot%20%2896%29.png)
+![SecureVault steganography interface](images/Screenshot%20%2897%29.png)
+![SecureVault audit logs with sensitive details redacted](images/Screenshot%20%2899%29%20-%20redacted.png)
+![SecureVault chat with identifying details redacted](images/Screenshot%20%28100%29%20-%20redacted.png)
+![SecureVault encryption interface](images/Screenshot%20%28101%29.png)
 
 ## Quick start
 
