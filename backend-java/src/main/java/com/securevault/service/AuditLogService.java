@@ -35,15 +35,45 @@ public class AuditLogService {
                 + "-" + (ipAddress == null ? "undefined" : ipAddress)
                 + "-" + previousHash
                 + "-" + JS_ISO_TIMESTAMP.format(timestamp);
-        String currentHash;
+        String currentHash = sha256(input);
+        return logs.append(new AuditLog(
+                UUID.randomUUID().toString().replace("-", "").substring(0, 24),
+                userId, action, details, ipAddress, previousHash, currentHash, timestamp));
+    }
+
+    public boolean verifyChain() {
+        String expectedPreviousHash = INITIAL_HASH;
+        for (AuditLog log : logs.allInAppendOrder()) {
+            if (log == null
+                    || log.timestamp() == null
+                    || log.previousHash() == null
+                    || log.currentHash() == null
+                    || !expectedPreviousHash.equals(log.previousHash())
+                    || !MessageDigest.isEqual(
+                            sha256(hashInput(log)).getBytes(StandardCharsets.US_ASCII),
+                            log.currentHash().getBytes(StandardCharsets.US_ASCII))) {
+                return false;
+            }
+            expectedPreviousHash = log.currentHash();
+        }
+        return true;
+    }
+
+    private static String hashInput(AuditLog log) {
+        return (log.userId() == null ? "system" : log.userId())
+                + "-" + log.action()
+                + "-" + log.details()
+                + "-" + (log.ipAddress() == null ? "undefined" : log.ipAddress())
+                + "-" + log.previousHash()
+                + "-" + JS_ISO_TIMESTAMP.format(log.timestamp());
+    }
+
+    private static String sha256(String input) {
         try {
-            currentHash = HexFormat.of().formatHex(
+            return HexFormat.of().formatHex(
                     MessageDigest.getInstance("SHA-256").digest(input.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException exception) {
             throw new IllegalStateException("SHA-256 is unavailable", exception);
         }
-        return logs.append(new AuditLog(
-                UUID.randomUUID().toString().replace("-", "").substring(0, 24),
-                userId, action, details, ipAddress, previousHash, currentHash, timestamp));
     }
 }

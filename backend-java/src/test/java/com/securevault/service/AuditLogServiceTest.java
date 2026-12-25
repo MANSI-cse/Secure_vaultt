@@ -1,7 +1,10 @@
 package com.securevault.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.securevault.model.AuditLog;
 import com.securevault.repository.AuditLogRepository;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -23,5 +26,13 @@ class AuditLogServiceTest {
 
         var second = logs.add(null, "LOGIN_FAILURE", "No user", "127.0.0.1");
         assertEquals(first.currentHash(), second.previousHash());
+        assertTrue(logs.verifyChain());
+
+        AuditLogRepository tamperedRepository = new AuditLogRepository();
+        tamperedRepository.append(new AuditLog(
+                first.id(), first.userId(), first.action(), "Changed details", first.ipAddress(),
+                first.previousHash(), first.currentHash(), first.timestamp()));
+        tamperedRepository.append(second);
+        assertFalse(new AuditLogService(tamperedRepository).verifyChain());
     }
 }

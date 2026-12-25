@@ -31,16 +31,16 @@
 
 The Java app serves REST on port 5000 and Socket.IO on port 5001. Since storage is in memory, users, logs, conversations, and messages are lost when the app stops.
 
-## Audio, DNA and emotion features
+## Audio, DNA and compatibility endpoints
 
 | Route (Spring Boot, port 5000) | Purpose |
 |---|---|
 | `/api/stego/audio-encode`, `audio-decode` | LSB steganography with per-sample MSE and PSNR |
 | `/api/stego/dna-encode`, `dna-decode` | AES-256-GCM encryption, then ACGT encoding |
 | `/api/stego/ultrasonic-encode`, `ultrasonic-decode` | FSK at 18.5/19.5 kHz in 48 kHz mono WAV, tested file-to-file only |
-| `/api/ai/emotion` | Speech emotion classifier endpoint; returns 503 because no compatible trained model is installed |
+| `/api/ai/emotion` | Unavailable placeholder; always returns 503 (no Java inference implementation or model) |
 
-No compatible emotion model or model-training utility is included in the Java backend, so this endpoint remains unavailable (503).
+The emotion route is retained for API compatibility, but the Java backend does not implement inference or model loading.
 
 `java/.../AudioStego.java` is an earlier standalone Java prototype, not used by the Spring Boot service.
 
@@ -116,11 +116,10 @@ GitHub Actions runs the Maven test suite, compiles the standalone Java prototype
 - Browser chat keys are held as non-extractable keys in IndexedDB. Losing browser data or changing devices can make old messages unreadable; there is no key recovery or multi-device key sync.
 - Image routes append a marker to a PNG rather than embedding data in image pixels. They are not robust steganography.
 - Audio encoding supports RIFF/WAVE files containing uncompressed 8-, 16-, 24-, or 32-bit PCM. Ultrasonic FSK is limited to 48 kHz, 16-bit, mono WAV and tested file-to-file only.
-- Emotion inference requires a separately trained RAVDESS model; no pretrained model is included.
+- The emotion route is an unavailable placeholder that always returns 503; no inference or model-loading implementation is included.
 - DNA sequences use password-derived AES-256-GCM encryption, but password recovery and secret-key management remain application-level concerns.
 - OTP email delivery depends on external SMTP configuration. `MOCK_EMAIL=true` skips delivery without exposing the OTP, so it is not a usable login flow.
 - The Java store is in-memory and is not a persistent replacement for MongoDB; all application data is lost at process restart.
-- Emotion inference returns 503 because no trained model is included, and the legacy Python joblib model format is not loaded by Java.
 - Production deployment and HTTPS termination are not configured. The REST and Socket.IO ports must both be exposed or reverse-proxied.
 
 ## License

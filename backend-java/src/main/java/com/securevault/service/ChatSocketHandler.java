@@ -87,7 +87,7 @@ public class ChatSocketHandler {
                 .sendEvent("receive_message", ChatService.messageView(message));
     }
 
-    private boolean rateLimited(UUID sessionId) {
+    boolean rateLimited(UUID sessionId) {
         long now = System.currentTimeMillis();
         MessageWindow window = messageWindows.compute(sessionId, (ignored, current) -> {
             if (current == null || now - current.windowStart >= WINDOW_MILLIS) {

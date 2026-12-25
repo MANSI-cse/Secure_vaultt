@@ -34,8 +34,6 @@ export default function Steganography() {
       let path;
       if (mode === 'dna-encode' || mode === 'dna-decode') {
         path = `/api/stego/dna-${mode.endsWith('encode') ? 'encode' : 'decode'}`;
-      } else if (mode === 'emotion') {
-        path = '/api/ai/emotion';
       } else {
         path = `/api/stego/${mode}`;
       }
@@ -47,8 +45,6 @@ export default function Steganography() {
         setResult(response.data.dna_sequence);
       } else if (response.data.message) {
         setResult(response.data.message);
-      } else if (response.data.emotion) {
-        setResult(`${response.data.emotion} (${Math.round(response.data.confidence * 100)}% confidence)`);
       } else if (response.data.metrics) {
         setResult(`Audio encoded successfully (${response.data.metrics.capacity_used_percent}% capacity used).`);
         setDownloadUrl(response.data.encoded_audio_url);
@@ -76,7 +72,7 @@ export default function Steganography() {
   }
 
   return <main className="page">
-    <h1 className="neon-title">Audio, DNA and emotion tools</h1>
+    <h1 className="neon-title">Audio and DNA tools</h1>
     <section className="cyber-card form-stack">
       <label>Tool
         <select className="cyber-input" value={mode} onChange={(event) => {
@@ -91,7 +87,6 @@ export default function Steganography() {
           <option value="dna-decode">Encrypted DNA decode</option>
           <option value="ultrasonic-encode">Ultrasonic encode</option>
           <option value="ultrasonic-decode">Ultrasonic decode</option>
-          <option value="emotion">Speech emotion</option>
         </select>
       </label>
       <form onSubmit={submit} className="form-stack">

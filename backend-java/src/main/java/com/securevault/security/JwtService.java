@@ -29,7 +29,11 @@ public class JwtService {
         if (this.secret.length == 0) {
             throw new IllegalArgumentException("JWT_SECRET is required");
         }
-        this.expiration = expiration;
+        this.expiration = expiration == null || expiration.isBlank() ? "1d" : expiration;
+        Duration tokenLifetime = parseDuration(this.expiration);
+        if (tokenLifetime.isZero() || tokenLifetime.isNegative()) {
+            throw new IllegalArgumentException("JWT_EXPIRE must be greater than zero");
+        }
     }
 
     public String createToken(VaultUser user) {
@@ -38,9 +42,7 @@ public class JwtService {
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("id", user.getId());
         payload.put("iat", issuedAt);
-        if (expiration != null && !expiration.isBlank()) {
-            payload.put("exp", issuedAt + parseDuration(expiration).toMillis() / 1000.0);
-        }
+        payload.put("exp", issuedAt + parseDuration(expiration).toMillis() / 1000.0);
         String encodedHeader = encodeJson(header);
         String encodedPayload = encodeJson(payload);
         String signingInput = encodedHeader + "." + encodedPayload;
@@ -66,8 +68,8 @@ public class JwtService {
                 throw new IllegalArgumentException("Invalid authentication token");
             }
             Object expirationClaim = payload.get("exp");
-            if (expirationClaim != null && (!(expirationClaim instanceof Number expiresAt)
-                    || expiresAt.doubleValue() <= Instant.now().toEpochMilli() / 1000.0)) {
+            if (!(expirationClaim instanceof Number expiresAt)
+                    || expiresAt.doubleValue() <= Instant.now().toEpochMilli() / 1000.0) {
                 throw new IllegalArgumentException("Invalid authentication token");
             }
             Object id = payload.get("id");

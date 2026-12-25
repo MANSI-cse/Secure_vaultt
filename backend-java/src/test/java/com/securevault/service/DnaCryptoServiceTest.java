@@ -15,6 +15,8 @@ class DnaCryptoServiceTest {
         assertTrue(sequence.matches("[ACGT]+"));
         assertEquals("secret café", dna.decode(sequence, "correct-password"));
         assertThrows(IllegalArgumentException.class, () -> dna.decode(sequence, "wrong-password"));
+        String altered = (sequence.charAt(0) == 'A' ? "C" : "A") + sequence.substring(1);
+        assertThrows(IllegalArgumentException.class, () -> dna.decode(altered, "correct-password"));
         assertThrows(IllegalArgumentException.class, () -> dna.encode("secret", "short"));
     }
 }

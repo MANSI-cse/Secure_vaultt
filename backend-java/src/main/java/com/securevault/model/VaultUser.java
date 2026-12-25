@@ -66,7 +66,7 @@ public final class VaultUser {
     public synchronized boolean matchesOtp(String hash, Instant now) {
         return otpSecret != null
                 && otpExpiry != null
-                && !otpExpiry.isBefore(now)
+                && otpExpiry.isAfter(now)
                 && java.security.MessageDigest.isEqual(
                         otpSecret.getBytes(java.nio.charset.StandardCharsets.US_ASCII),
                         hash.getBytes(java.nio.charset.StandardCharsets.US_ASCII));

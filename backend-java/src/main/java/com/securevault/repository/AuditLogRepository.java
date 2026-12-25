@@ -20,6 +20,10 @@ public class AuditLogRepository {
         return logs.isEmpty() ? initialHash : logs.get(logs.size() - 1).currentHash();
     }
 
+    public List<AuditLog> allInAppendOrder() {
+        return List.copyOf(logs);
+    }
+
     public List<AuditLog> latest(int limit) {
         ArrayList<AuditLog> ordered = new ArrayList<>(logs);
         ordered.sort(Comparator.comparing(AuditLog::timestamp).reversed());

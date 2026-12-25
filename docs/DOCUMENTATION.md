@@ -12,11 +12,11 @@
 
 The Java app reads configuration from environment variables. Set a strong random `JWT_SECRET` and an `AES_SECRET` of exactly 32 UTF-8 bytes. Keep secrets in an untracked environment file or secret manager, never in source or tests. Set `FRONTEND_URL` to the frontend's exact origin (default `http://localhost:3000`).
 
-REST listens on `PORT` (default `5000`) and netty-socketio listens on `SOCKET_PORT` (default `5001`). `JWT_EXPIRE` is optional; set it to a duration such as `1d` to add an expiration claim (the example environment sets `1d`). `EMAIL_USER`, `EMAIL_PASS`, and `MOCK_EMAIL` configure OTP delivery. Thread-safe in-memory repositories store app data only until the process stops. API requests are limited to 200 per IP per 15 minutes, auth requests to 20 per IP per 15 minutes, and chat sockets allow 60 messages per connection per minute.
+REST listens on `PORT` (default `5000`) and netty-socketio listens on `SOCKET_PORT` (default `5001`). `JWT_EXPIRE` sets token lifetime and defaults to `1d`. `EMAIL_USER`, `EMAIL_PASS`, and `MOCK_EMAIL` configure OTP delivery. Thread-safe in-memory repositories store app data only until the process stops. API requests are limited to 200 per IP per 15 minutes, auth requests to 20 per IP per 15 minutes, and chat sockets allow 60 messages per connection per minute.
 
 ## Upload limits
 
-Express image uploads and Flask audio uploads are limited to 10 MiB. Express generates a random stored filename with a sanitized original-name suffix. Flask stores uploads under random names derived only from a sanitized extension and removes temporary input files after processing.
+Spring multipart uploads are limited to 10 MiB per file and per request.
 
 ## HTTP API
 
@@ -43,7 +43,7 @@ The Spring Boot app serves the REST API on port 5000. Except where noted, its AP
 | POST | `/api/stego/dna-decode` | Decrypt a form `dna_sequence` using the supplied password |
 | POST | `/api/stego/ultrasonic-encode` | Embed form `message` in a 48 kHz mono WAV using ultrasonic FSK |
 | POST | `/api/stego/ultrasonic-decode` | Decode an ultrasonic FSK WAV |
-| POST | `/api/ai/emotion` | Emotion inference; returns 503 unless a compatible trained model is provided |
+| POST | `/api/ai/emotion` | Unavailable placeholder retained for compatibility; always returns 503 |
 | GET | `/api/stego/download/:filename` | Download generated audio; requires bearer JWT |
 
 JSON fields and route statuses follow the legacy interfaces. Validation errors are generally 400, protected-route auth errors 401, login/OTP lockouts 403, missing conversation/recipient 404, missing recipient key 409, upload size 413, and rate limits 429. Audio/DNA endpoints accept multipart form fields and return the legacy `{error}` format for errors; image routes use `{success, msg}` errors.
@@ -62,8 +62,7 @@ Run the Java tests with `mvn -f backend-java/pom.xml test`. GitHub Actions also 
 
 - Image routes append a marker rather than changing image pixels, and are not robust steganography.
 - Audio LSB supports uncompressed PCM at 8, 16, 24, or 32 bits per sample only. Ultrasonic FSK is limited to 48 kHz, 16-bit, mono WAV and tested file-to-file only.
-- Emotion inference requires a separately trained RAVDESS model; no pretrained model is included.
+- The emotion route is an unavailable placeholder that always returns 503; no inference or model-loading implementation is included.
 - The in-memory store loses users, OTP state, logs, conversations, and messages at process restart.
 - Browser chat keys are not backed up or synchronized; losing browser data or switching devices makes old messages unreadable.
-- No trained emotion model is included. A legacy Python joblib model is not compatible with the Java service.
 - Production deployment and HTTPS termination are not configured.
