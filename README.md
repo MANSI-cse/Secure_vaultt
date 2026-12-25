@@ -2,6 +2,8 @@
 
 # SecureVault
 
+![Tests](https://github.com/MANSI-cse/Secure_vaultt/actions/workflows/tests.yml/badge.svg)
+
 **A prototype with Express APIs for authentication and cryptography, a Flask audio/DNA encoding service, and a minimal React client.**
 
 ![React](https://img.shields.io/badge/Frontend-React%20%2B%20Vite-61DAFB?logo=react&logoColor=black)
