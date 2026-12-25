@@ -39,7 +39,10 @@ function App() {
       {isAuthenticated && <Sidebar onLogout={handleLogout} />}
       <div className="main-content">
         <Routes>
-          <Route path="/login" element={<Login onLogin={() => setIsAuthenticated(true)} />} />
+          <Route path="/login" element={<Login onLogin={() => {
+            setIsAuthenticated(true);
+            navigate('/');
+          }} />} />
           <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
           <Route path="/crypto" element={<ProtectedRoute><EncryptDecrypt /></ProtectedRoute>} />
           <Route path="/stego" element={<ProtectedRoute><Steganography /></ProtectedRoute>} />

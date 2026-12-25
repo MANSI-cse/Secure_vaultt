@@ -1,53 +1,27 @@
 const bcrypt = require('bcryptjs');
+const mongoose = require('mongoose');
 
-let userStorage = [];
+const userSchema = new mongoose.Schema({
+  email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+  password: { type: String, required: true },
+  failedLoginAttempts: { type: Number, default: 0 },
+  accountLockedUntil: { type: Date, default: null },
+  otpSecret: { type: String, default: null },
+  otpExpiry: { type: Date, default: null },
+  otpFailedAttempts: { type: Number, default: 0 },
+  otpLockedUntil: { type: Date, default: null },
+  lastLoginIP: { type: String, default: null },
+  riskScore: { type: String, default: 'Low' },
+  publicKey: { type: mongoose.Schema.Types.Mixed, default: null },
+}, { timestamps: true });
 
-class MockUser {
-  constructor(data) {
-    this._id = Date.now().toString() + Math.floor(Math.random() * 10000);
-    this.email = data.email;
-    this.password = data.password;
-    this.failedLoginAttempts = 0;
-    this.accountLockedUntil = null;
-    this.otpSecret = null;
-    this.otpExpiry = null;
-    this.otpFailedAttempts = 0;
-    this.otpLockedUntil = null;
-    this.lastLoginIP = data.lastLoginIP || null;
-    this.riskScore = 'Low';
-  }
+userSchema.pre('save', async function hashPassword() {
+  if (!this.isModified('password')) return;
+  this.password = await bcrypt.hash(this.password, 10);
+});
 
-  async matchPassword(enteredPassword) {
-    return await bcrypt.compare(enteredPassword, this.password);
-  }
-
-  async save() {
-    return this;
-  }
-}
-
-const User = {
-  findOne: async (query) => {
-    return userStorage.find(u => u.email === query.email) || null;
-  },
-  findById: async (id) => {
-    const user = userStorage.find(u => u._id === id);
-    // Simulate mongoose .select('-password')
-    if (user) {
-      return {
-        ...user,
-        select: function() { return this; }
-      };
-    }
-    return null;
-  },
-  create: async (data) => {
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(data.password, salt);
-    const newUser = new MockUser({ ...data, password: hashedPassword });
-    userStorage.push(newUser);
-    return newUser;
-  }
+userSchema.methods.matchPassword = function matchPassword(enteredPassword) {
+  return bcrypt.compare(enteredPassword, this.password);
 };
 
-module.exports = User;
+module.exports = mongoose.models.User || mongoose.model('User', userSchema);

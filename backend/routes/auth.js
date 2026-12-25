@@ -16,7 +16,11 @@ const generateToken = (id) => {
 // Register
 router.post('/register', async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const { password } = req.body;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || typeof password !== 'string' || password.length < 8) {
+      return res.status(400).json({ success: false, msg: 'A valid email and password of at least 8 characters are required' });
+    }
     let user = await User.findOne({ email });
     if (user) {
       return res.status(400).json({ success: false, msg: 'User already exists' });
@@ -34,7 +38,8 @@ router.post('/register', async (req, res) => {
 // Login
 router.post('/login', async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const { password } = req.body;
     let user = await User.findOne({ email });
 
     if (!user) {
@@ -83,7 +88,8 @@ router.post('/login', async (req, res) => {
 // Verify OTP
 router.post('/verify-otp', async (req, res) => {
   try {
-    const { email, otp } = req.body;
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const { otp } = req.body;
     let user = await User.findOne({ email });
 
     if (!user) {
@@ -96,7 +102,11 @@ router.post('/verify-otp', async (req, res) => {
     }
 
     const otpHash = crypto.createHash('sha256').update(String(otp)).digest('hex');
-    if (!user.otpSecret || user.otpSecret !== otpHash || user.otpExpiry < Date.now()) {
+    const expectedHash = Buffer.from(user.otpSecret || '', 'hex');
+    const actualHash = Buffer.from(otpHash, 'hex');
+    const validOtp = expectedHash.length === actualHash.length &&
+      crypto.timingSafeEqual(expectedHash, actualHash);
+    if (!validOtp || !user.otpExpiry || user.otpExpiry < Date.now()) {
       user.otpFailedAttempts = (user.otpFailedAttempts || 0) + 1;
       if (user.otpFailedAttempts >= 5) {
         user.otpLockedUntil = new Date(Date.now() + 15 * 60 * 1000);
@@ -117,7 +127,11 @@ router.post('/verify-otp', async (req, res) => {
     const token = generateToken(user._id);
     await addSecureLog({ userId: user._id, action: 'LOGIN_SUCCESS', details: 'Successful login', ipAddress: req.ip });
 
-    res.status(200).json({ success: true, token, user: { email: user.email, riskScore: user.riskScore } });
+    res.status(200).json({
+      success: true,
+      token,
+      user: { id: user._id, email: user.email, riskScore: user.riskScore },
+    });
   } catch (err) {
     console.error(err);
     res.status(500).json({ success: false, msg: 'Server error' });

@@ -12,5 +12,15 @@ flowchart LR
 ## Encryption
 ```mermaid
 flowchart LR
-    A[Plain text] --> B[Random IV] --> C[AES-256-CBC] --> D[Cipher text and QR code]
+    A[Plain text] --> B[Random 12-byte nonce] --> C[AES-256-GCM] --> D[Ciphertext, tag, and QR code]
+```
+
+## End-to-end chat
+```mermaid
+flowchart LR
+    A[Browser ECDH P-256 private key] --> B[Derive shared AES-GCM key]
+    C[Recipient public key] --> B
+    D[Plaintext] --> E[Encrypt with random nonce] --> F[Persist ciphertext]
+    B --> E
+    F --> G[Participant browser verifies tag and decrypts]
 ```

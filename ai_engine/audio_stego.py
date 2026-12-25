@@ -75,6 +75,28 @@ def _bytes_to_bits(value):
             yield (byte >> shift) & 1
 
 
+def _sample_mse(original, modified, data_chunks, sample_width):
+    """MSE over decoded PCM samples, plus the peak amplitude for that bit depth."""
+    signed = sample_width > 1
+    total = count = 0
+    for start, size in data_chunks:
+        for index in range(start, start + size, sample_width):
+            original_sample = int.from_bytes(
+                original[index:index + sample_width],
+                "little",
+                signed=signed,
+            )
+            modified_sample = int.from_bytes(
+                modified[index:index + sample_width],
+                "little",
+                signed=signed,
+            )
+            total += (original_sample - modified_sample) ** 2
+            count += 1
+    peak = 2 ** (8 * sample_width - 1) - 1 if signed else 255
+    return (total / count if count else 0.0), peak
+
+
 def embed_data_lsb(filepath, message, output_dir=None):
     """Embed UTF-8 text in PCM sample LSBs and return the output path and metrics."""
     if not isinstance(message, str):
@@ -99,17 +121,9 @@ def embed_data_lsb(filepath, message, output_dir=None):
     ):
         modified[offset] = (modified[offset] & 0xFE) | bit
 
-    differences = 0
-    squared_error = 0
-    for start, size in data_chunks:
-        for index in range(start, start + size):
-            difference = original[index] - modified[index]
-            differences += 1
-            squared_error += difference * difference
-
-    mse = squared_error / differences if differences else 0.0
+    mse, peak = _sample_mse(original, modified, data_chunks, sample_width)
     metrics = {
-        "psnr": round(10 * math.log10((255 ** 2) / mse), 2) if mse else None,
+        "psnr": round(10 * math.log10(peak ** 2 / mse), 2) if mse else None,
         "mse": round(mse, 6),
         "bits_embedded": bit_count,
         "capacity_used_percent": round(bit_count / capacity * 100, 2) if capacity else 0,

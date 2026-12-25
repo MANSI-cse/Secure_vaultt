@@ -1,2 +1,7 @@
 Flask==3.0.0
 flask-cors==4.0.0
+cryptography>=43
+numpy>=1.26
+scikit-learn>=1.5
+librosa>=0.10
+joblib>=1.3

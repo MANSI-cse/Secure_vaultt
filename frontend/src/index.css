@@ -172,3 +172,45 @@ h1, h2, h3 {
   align-self: flex-end;
   background: rgba(0, 173, 181, 0.1);
 }
+
+.page { max-width: 1200px; margin: 0 auto; }
+.muted { color: var(--text-muted); margin: 0.75rem 0; }
+.form-stack { display: flex; flex-direction: column; gap: 1rem; }
+.form-stack label, .cyber-card label { display: flex; flex-direction: column; gap: 0.5rem; }
+.cyber-input { margin-bottom: 0; }
+.cyber-button:disabled { cursor: not-allowed; opacity: 0.5; }
+.auth-page { min-height: 100vh; display: grid; place-items: center; padding: 2rem; }
+.auth-card { width: min(100%, 480px); }
+.auth-card h1 { margin-bottom: 0.75rem; }
+.text-button { display: block; margin-top: 1rem; border: 0; background: none; color: var(--primary); cursor: pointer; }
+.error { color: #ff809f; margin-top: 1rem; }
+.notice, .result { color: var(--primary); margin-top: 1rem; }
+.cyber-panel { margin-top: 1rem; }
+.cyber-panel h2, .conversation-list h2 { margin-bottom: 1rem; font-size: 1.1rem; }
+.button-row { display: flex; gap: 1rem; flex-wrap: wrap; }
+.download-link { align-self: flex-start; text-decoration: none; }
+.log-list { display: grid; gap: 1rem; }
+.log-entry { display: grid; gap: 0.75rem; }
+.log-entry h2 { font-size: 1rem; }
+.log-entry time, .log-entry code { color: var(--text-muted); overflow-wrap: anywhere; }
+.sidebar-title { margin-bottom: 2rem; font-size: 1.4rem; }
+.logout-button { margin-top: auto; }
+.chat-layout { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 1rem; }
+.conversation-list { display: flex; flex-direction: column; gap: 1rem; }
+.conversation-button { padding: 0.9rem; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--text-light); text-align: left; cursor: pointer; }
+.conversation-button.selected { color: var(--primary); background: rgba(0, 255, 204, 0.1); }
+.chat-window { height: min(70vh, 700px); min-height: 420px; }
+.chat-window h2 { font-size: 1.1rem; }
+.chat-compose { display: flex; align-items: center; gap: 0.75rem; }
+.chat-compose .cyber-input { flex: 1; }
+
+@media (max-width: 760px) {
+  .app-container { flex-direction: column; }
+  .sidebar { width: 100%; padding: 1rem; flex-direction: row; flex-wrap: wrap; gap: 0.5rem; }
+  .sidebar-title { width: 100%; margin: 0; }
+  .sidebar .nav-item { margin: 0; padding: 0.5rem; }
+  .logout-button { margin: 0 0 0 auto; }
+  .main-content { padding: 1rem; }
+  .cyber-panel, .chat-layout { grid-template-columns: 1fr; }
+  .chat-window { height: 60vh; }
+}
