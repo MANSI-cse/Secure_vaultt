@@ -12,13 +12,8 @@ export default defineConfig({
         target: 'http://localhost:5000',
         changeOrigin: true
       },
-      '/ai-engine': {
-        target: 'http://127.0.0.1:5001',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/ai-engine/, '')
-      },
       '/socket.io': {
-        target: 'http://localhost:5000',
+        target: 'http://localhost:5001',
         changeOrigin: true,
         ws: true
       }

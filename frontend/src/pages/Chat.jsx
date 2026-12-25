@@ -30,7 +30,9 @@ export default function Chat() {
         if (!mounted) return;
         setIdentity(key);
         setConversations(response.data.conversations);
-        connection = io(import.meta.env.VITE_SOCKET_URL || window.location.origin, {
+        const socketUrl = import.meta.env.VITE_SOCKET_URL
+          || `${window.location.protocol}//${window.location.hostname}:5001`;
+        connection = io(socketUrl, {
           auth: { token: localStorage.getItem('token') },
         });
         connection.on('room_error', (event) => setError(event.msg));

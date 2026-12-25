@@ -4,18 +4,17 @@
 
 ![Tests](https://github.com/MANSI-cse/Secure_vaultt/actions/workflows/tests.yml/badge.svg)
 
-**A prototype with Express APIs for authentication and cryptography, a Flask audio/DNA encoding service, and a minimal React client.**
+**A prototype with a Java 21 / Spring Boot backend and a minimal React client.**
 
 ![React](https://img.shields.io/badge/Frontend-React%20%2B%20Vite-61DAFB?logo=react&logoColor=black)
-![Node](https://img.shields.io/badge/Backend-Node%20%2B%20Express-339933?logo=nodedotjs&logoColor=white)
-![Python](https://img.shields.io/badge/Services-Flask-3776AB?logo=python&logoColor=white)
+![Java](https://img.shields.io/badge/Backend-Java%2021%20%2B%20Spring%20Boot-6DB33F?logo=spring&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-blue)
 
 [GitHub repository](https://github.com/MANSI-cse/Secure_vaultt) · [Quick start](#quick-start) · [API documentation](docs/DOCUMENTATION.md) · [Flowcharts](docs/FLOWCHARTS.md)
 
 </div>
 
-**Tech stack:** Python, Flask, React, Node.js, Express; Java AES utility.
+**Tech stack:** Java 21, Spring Boot 3, React, and Vite.
 
 ## What is implemented
 
@@ -24,28 +23,26 @@
 | Text encryption API | AES-256-GCM with a random nonce, authentication tag, and QR-code response |
 | Audio service | Embeds and extracts UTF-8 text in uncompressed PCM WAV sample LSBs |
 | DNA service | AES-256-GCM encrypts text with a password, then encodes the result as A/C/G/T bases |
-| Authentication API | MongoDB-backed bcrypt password hashes, email OTP verification, JWTs, login lockout, and request limits |
-| Audit log | MongoDB-backed records with SHA-256 hash chaining |
-| Chat server | Persistent conversations and ciphertext-only messages, with membership-checked Socket.IO rooms |
+| Authentication API | In-memory bcrypt password hashes, email OTP verification, JWTs, login lockout, and request limits |
+| Audit log | Thread-safe in-memory records with SHA-256 hash chaining |
+| Chat server | Thread-safe in-memory conversations and ciphertext-only messages, with membership-checked Socket.IO rooms |
 | React client | API-connected sign-in, AES-GCM, audio hiding, audit logs, and ECDH/AES-GCM encrypted chat |
 | Image routes | Append/extract a marker in a PNG file; this is not pixel-level steganography |
 
+The Java app serves REST on port 5000 and Socket.IO on port 5001. Since storage is in memory, users, logs, conversations, and messages are lost when the app stops.
+
 ## Audio, DNA and emotion features
 
-| Route (Flask, port 5001) | Purpose |
+| Route (Spring Boot, port 5000) | Purpose |
 |---|---|
 | `/api/stego/audio-encode`, `audio-decode` | LSB steganography with per-sample MSE and PSNR |
 | `/api/stego/dna-encode`, `dna-decode` | AES-256-GCM encryption, then ACGT encoding |
 | `/api/stego/ultrasonic-encode`, `ultrasonic-decode` | FSK at 18.5/19.5 kHz in 48 kHz mono WAV, tested file-to-file only |
-| `/api/ai/emotion` | Speech emotion classifier; returns 503 until you train it |
+| `/api/ai/emotion` | Speech emotion classifier endpoint; returns 503 because no compatible trained model is installed |
 
-Train the classifier on the RAVDESS speech set, then record the printed accuracy:
+No compatible emotion model or model-training utility is included in the Java backend, so this endpoint remains unavailable (503).
 
-```bash
-python -m ai_engine.train_emotion path/to/RAVDESS_speech
-```
-
-`java/.../AudioStego.java` is a Java version of 16-bit LSB hiding, compatible with the Python service.
+`java/.../AudioStego.java` is an earlier standalone Java prototype, not used by the Spring Boot service.
 
 ## Project Demo
 
@@ -61,34 +58,32 @@ python -m ai_engine.train_emotion path/to/RAVDESS_speech
 
 ## Quick start
 
-**Requirements:** Node.js 20.19+, Python 3.10+, and npm. Email OTP delivery requires SMTP credentials; `MOCK_EMAIL=true` only skips delivery and does not expose an OTP for completing login.
+**Requirements:** Java 21+, Maven, Node.js 20.19+, and npm. Email OTP delivery requires Gmail SMTP credentials; `MOCK_EMAIL=true` only skips delivery and does not expose an OTP for completing login.
 
 ```bash
 git clone https://github.com/MANSI-cse/Secure_vaultt.git
 cd Secure_vaultt
-cp .env.example backend/.env
 ```
 
-Set `JWT_SECRET` and `AES_SECRET` in `backend/.env` to fresh random values; `AES_SECRET` must be exactly 32 UTF-8 bytes. For example, generate candidate values with `openssl rand -hex 32` and `openssl rand -hex 16`, respectively. Set `FRONTEND_URL` to the exact origin serving the frontend (default `http://localhost:3000`). If using a non-default origin, also provide that environment variable to the separately launched Flask process. Configure `EMAIL_USER` and `EMAIL_PASS` for real OTP delivery.
-
-Start MongoDB and set `MONGO_URI` in `backend/.env` (the example points to a local MongoDB database). The Flask process must also receive the same `JWT_SECRET` and `FRONTEND_URL` values as the backend.
-
-Start the backend:
+Set these variables in your environment or secret manager. `JWT_SECRET` must be at least 32 UTF-8 bytes and `AES_SECRET` exactly 32 UTF-8 bytes. These commands generate sample values; do not commit them:
 
 ```bash
-cd backend
-npm install
-npm run dev
+export JWT_SECRET="$(openssl rand -hex 32)"
+export JWT_EXPIRE=1d
+export AES_SECRET="$(openssl rand -hex 16)"
+export FRONTEND_URL=http://localhost:3000
+export EMAIL_USER=you@gmail.com
+export EMAIL_PASS=your-gmail-app-password
+export MOCK_EMAIL=false
 ```
 
-Start the Flask service from the repository root:
+Start the unified backend from the repository root:
 
 ```bash
-python -m pip install -r ai_engine/requirements.txt
-python -m ai_engine.app
+mvn -f backend-java/pom.xml spring-boot:run
 ```
 
-Start the React development server:
+In a second terminal, start the React development server:
 
 ```bash
 cd frontend
@@ -96,17 +91,25 @@ npm install
 npm run dev
 ```
 
-The development frontend is served at http://localhost:3000. The services listen on ports 5000 (Express) and 5001 (Flask).
+The development frontend is served at http://localhost:3000. REST listens on port 5000 and Socket.IO on port 5001. For a different frontend origin, set `FRONTEND_URL`; for separately hosted services, configure frontend `VITE_API_URL` and `VITE_SOCKET_URL`.
+
+Build and run the backend container from the repository root, providing the same environment variables:
+
+```bash
+docker build -f backend-java/Dockerfile -t securevault-backend .
+docker run --rm -p 5000:5000 -p 5001:5001 \
+  -e JWT_SECRET -e AES_SECRET -e FRONTEND_URL -e EMAIL_USER -e EMAIL_PASS \
+  securevault-backend
+```
 
 ## Tests
 
 ```bash
-cd backend && npm test
-cd ..
-python -m unittest discover -s ai_engine/tests -v
+mvn -f backend-java/pom.xml test
+cd frontend && npm run build
 ```
 
-GitHub Actions runs both test suites on pushes and pull requests.
+GitHub Actions runs the Maven test suite, compiles the standalone Java prototypes, and builds the React frontend.
 
 ## Limitations
 
@@ -116,7 +119,9 @@ GitHub Actions runs both test suites on pushes and pull requests.
 - Emotion inference requires a separately trained RAVDESS model; no pretrained model is included.
 - DNA sequences use password-derived AES-256-GCM encryption, but password recovery and secret-key management remain application-level concerns.
 - OTP email delivery depends on external SMTP configuration. `MOCK_EMAIL=true` skips delivery without exposing the OTP, so it is not a usable login flow.
-- Production deployment, HTTPS termination, and production MongoDB provisioning are not configured.
+- The Java store is in-memory and is not a persistent replacement for MongoDB; all application data is lost at process restart.
+- Emotion inference returns 503 because no trained model is included, and the legacy Python joblib model format is not loaded by Java.
+- Production deployment and HTTPS termination are not configured. The REST and Socket.IO ports must both be exposed or reverse-proxied.
 
 ## License
 

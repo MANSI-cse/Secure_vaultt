@@ -11,7 +11,7 @@ function createClient(baseURL) {
 }
 
 export const api = createClient(`${import.meta.env.VITE_API_URL || ''}/api`);
-export const audioApi = createClient(`${import.meta.env.VITE_AUDIO_API_URL || '/ai-engine'}`);
+export const audioApi = createClient(import.meta.env.VITE_AUDIO_API_URL || '');
 
 export function errorMessage(error) {
   return error.response?.data?.msg || error.response?.data?.error || error.message;
